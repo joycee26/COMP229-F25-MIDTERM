@@ -15,142 +15,185 @@
  * 5. PUT /api/games/:id   - Update a game by its index.
  * 6. DELETE /api/games/:id - Remove a game from the library by its index.
  *
- * The array of games is already defined for you, but you need to bring the logic
- * to life. Test your work using tools like Postman, Thunder Client, or Insomnia.
- *
  * Submission Requirements:
- * 1. Screenshots: Provide one per endpoint, showing the request details and a
- *    successful response with the correct status code.
- * 2. Code Submission: Zip your project, share the repo link, and ensure your
- *    personalized games are present.
- *
- * Good luck, and may your code be bug-free!
+ * 1. Screenshots: Provide one per endpoint, showing request details + successful response.
+ * 2. Code: Zip project or share GitHub link. Include personalized games.
  */
 
-const express = require('express');
-const path = require('path');
+const express = require("express");
+const path = require("path");
 const app = express();
 app.use(express.json());
 
-// Serve static files (e.g., images, CSS) from the "public" folder
-app.use(express.static(path.join(__dirname, 'public')));
+// Serve static files (if any)
+app.use(express.static(path.join(__dirname, "public")));
 
-// Array of game objects
+// ==================== Game Data ==================== //
 let games = [
-  { title: 'The Legend of Zelda: Breath of the Wild', genre: 'Adventure', platform: 'Nintendo Switch', year: 2017, developer: 'Nintendo' },
-  { title: 'God of War', genre: 'Action', platform: 'PlayStation 4', year: 2018, developer: 'Santa Monica Studio' },
-  { title: 'Hollow Knight', genre: 'Metroidvania', platform: 'PC', year: 2017, developer: 'Team Cherry' },
-  { title: 'Forza Horizon 5', genre: 'Racing', platform: 'Xbox Series X|S', year: 2021, developer: 'Playground Games' },
-  { title: 'Stardew Valley', genre: 'Simulation', platform: 'Nintendo Switch', year: 2016, developer: 'ConcernedApe' }
+  {
+    title: "The Legend of Zelda: Breath of the Wild",
+    genre: "Adventure",
+    platform: "Nintendo Switch",
+    year: 2017,
+    developer: "Nintendo",
+  },
+  {
+    title: "God of War",
+    genre: "Action",
+    platform: "PlayStation 4",
+    year: 2018,
+    developer: "Santa Monica Studio",
+  },
+  {
+    title: "Hollow Knight",
+    genre: "Metroidvania",
+    platform: "PC",
+    year: 2017,
+    developer: "Team Cherry",
+  },
+  {
+    title: "Forza Horizon 5",
+    genre: "Racing",
+    platform: "Xbox Series X|S",
+    year: 2021,
+    developer: "Playground Games",
+  },
+  {
+    title: "Stardew Valley",
+    genre: "Simulation",
+    platform: "Nintendo Switch",
+    year: 2016,
+    developer: "ConcernedApe",
+  },
 ];
 
-// Set the port for the server
-const PORT = 3000;
+// ✅ Personalized games for Student ID ending in 3
+games.push(
+  {
+    title: "The Witcher",
+    genre: "RPG",
+    platform: "PC",
+    year: 2007,
+    developer: "CD Projekt Red",
+  },
+  {
+    title: "Uncharted 2: Among Thieves",
+    genre: "Action-Adventure",
+    platform: "PlayStation 3",
+    year: 2009,
+    developer: "Naughty Dog",
+  }
+);
 
-// Serve the instructions HTML file (index.html)
-app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, '/index.html'));
+// =================================================== //
+const PORT = 3001;
+
+// Root route (optional)
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "/index.html"));
 });
 
-// API Endpoints
+// ==================== API Endpoints ==================== //
 
-// GET /api/games
-// Description: Get all games
-// Task: Implement logic to return the full list of games
-app.get('/api/games', (req, res) => {
-  // TODO: Add logic to return all games
-
-  // ***************************************************************
-  // ***************************************************************
-  // ***************  Implement your code here  ********************
-  // ***************************************************************
-  // ***************************************************************
-
-  // Don't forget to remove the line below:
-  res.status(501).send('Not Implemented');
+// 1️⃣ GET /api/games — Retrieve all games
+app.get("/api/games", (req, res) => {
+  res.status(200).json({
+    count: games.length,
+    data: games,
+  });
 });
 
-// GET /api/games/filter?genre=[genre name]
-// Description: Filter games by genre
-// Task: Implement logic to return games matching the specified genre
-app.get('/api/games/filter', (req, res) => {
-  // TODO: Add logic to filter games by genre
-  
-  // ***************************************************************
-  // ***************************************************************
-  // ***************  Implement your code here  ********************
-  // ***************************************************************
-  // ***************************************************************
+// 2️⃣ GET /api/games/filter?genre=[genre name] — Filter by genre
+app.get("/api/games/filter", (req, res) => {
+  const genre = req.query.genre;
 
-  // Don't forget to remove the line below:
-  res.status(501).send('Not Implemented');
+  if (!genre) {
+    return res.status(400).json({ error: "Please provide a genre to filter." });
+  }
+
+  const filtered = games.filter(
+    (g) => g.genre.toLowerCase() === genre.toLowerCase()
+  );
+
+  if (filtered.length === 0) {
+    return res.status(404).json({ message: "No games found for this genre." });
+  }
+
+  res.status(200).json({
+    count: filtered.length,
+    data: filtered,
+  });
 });
 
-// GET /api/games/:id
-// Description: Get a specific game by ID
-// Task: Implement logic to return a game by its index (ID)
-app.get('/api/games/:id', (req, res) => {
-  // TODO: Add logic to return a game by its index (ID)
-  
-  // ***************************************************************
-  // ***************************************************************
-  // ***************  Implement your code here  ********************
-  // ***************************************************************
-  // ***************************************************************
+// 3️⃣ GET /api/games/:id — Retrieve a game by index
+app.get("/api/games/:id", (req, res) => {
+  const id = parseInt(req.params.id);
 
-  // Don't forget to remove the line below:
-  res.status(501).send('Not Implemented');
+  if (isNaN(id) || id < 0 || id >= games.length) {
+    return res.status(404).json({ error: "Game not found." });
+  }
+
+  res.status(200).json(games[id]);
 });
 
-// POST /api/games
-// Description: Add a new game
-// Task: Implement logic to add a new game to the array
-app.post('/api/games', (req, res) => {
-  // TODO: Add logic to add a new game to the array
-  
-  // ***************************************************************
-  // ***************************************************************
-  // ***************  Implement your code here  ********************
-  // ***************************************************************
-  // ***************************************************************
+// 4️⃣ POST /api/games — Add a new game
+app.post("/api/games", (req, res) => {
+  const newGame = req.body;
 
-  // Don't forget to remove the line below:
-  res.status(501).send('Not Implemented');
+  if (
+    !newGame.title ||
+    !newGame.genre ||
+    !newGame.platform ||
+    !newGame.year ||
+    !newGame.developer
+  ) {
+    return res.status(400).json({ error: "Missing required game fields." });
+  }
+
+  games.push(newGame);
+
+  res.status(201).json({
+    message: "Game added successfully.",
+    newGame,
+    totalGames: games.length,
+  });
 });
 
-// PUT /api/games/:id
-// Description: Update a game by ID
-// Task: Implement logic to update a game by its index (ID)
-app.put('/api/games/:id', (req, res) => {
-  // TODO: Add logic to update a game by its index
-  
-  // ***************************************************************
-  // ***************************************************************
-  // ***************  Implement your code here  ********************
-  // ***************************************************************
-  // ***************************************************************
+// 5️⃣ PUT /api/games/:id — Update a game by index
+app.put("/api/games/:id", (req, res) => {
+  const id = parseInt(req.params.id);
 
-  // Don't forget to remove the line below:
-  res.status(501).send('Not Implemented');
+  if (isNaN(id) || id < 0 || id >= games.length) {
+    return res.status(404).json({ error: "Game not found." });
+  }
+
+  const updates = req.body;
+  games[id] = { ...games[id], ...updates };
+
+  res.status(200).json({
+    message: "Game updated successfully.",
+    updatedGame: games[id],
+  });
 });
 
-// DELETE /api/games/:id
-// Description: Remove a game by ID
-// Task: Implement logic to remove a game by its index (ID)
-app.delete('/api/games/:id', (req, res) => {
-  // TODO: Add logic to remove a game by its index
-  
-  // ***************************************************************
-  // ***************************************************************
-  // ***************  Implement your code here  ********************
-  // ***************************************************************
-  // ***************************************************************
+// 6️⃣ DELETE /api/games/:id — Remove a game
+app.delete("/api/games/:id", (req, res) => {
+  const id = parseInt(req.params.id);
 
-  // Don't forget to remove the line below:
-  res.status(501).send('Not Implemented');
+  if (isNaN(id) || id < 0 || id >= games.length) {
+    return res.status(404).json({ error: "Game not found." });
+  }
+
+  const removedGame = games.splice(id, 1);
+
+  res.status(200).json({
+    message: "Game removed successfully.",
+    removedGame,
+  });
 });
 
-// Start the server
+// =================================================== //
+
 app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
+  console.log(`✅ Server is running on http://localhost:${PORT}`);
 });
